@@ -1,0 +1,176 @@
+<div class="bg-light bg-opacity-50 py-4 py-lg-5 min-vh-100">
+  <div class="container">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        <h1 class="fc-section-heading">
+          Shop <span class="text-fc ms-1">Products</span>
+        </h1>
+        <p class="text-muted small mb-0 mt-1">
+          Browse our full catalog with instant search, category &amp; brand filters
+        </p>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <label for="sortSelect" class="small text-muted fw-semibold text-nowrap">Sort by:</label>
+        <select
+          id="sortSelect"
+          class="form-select form-select-sm rounded-3"
+          style="min-width: 185px;"
+          [(ngModel)]="sortBy"
+          (change)="applyFilters()"
+        >
+          <option value="">Featured</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+          <option value="-ratingsAverage">Highest Rated</option>
+          <option value="-sold">Best Selling</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Filter Sidebar -->
+      <aside class="col-lg-3">
+        <div class="bg-white border rounded-4 p-4 shadow-sm sticky-top" style="top: 86px;">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0">Filters</h5>
+            <button type="button" class="btn btn-link btn-sm text-fc p-0 text-decoration-none" (click)="clearFilters()">
+              Reset all
+            </button>
+          </div>
+
+          <!-- Search -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Search Keyword</label>
+            <div class="input-group input-group-sm">
+              <input
+                type="search"
+                class="form-control"
+                placeholder="Search products..."
+                [(ngModel)]="keyword"
+                (keyup.enter)="applyFilters()"
+              />
+              <button type="button" class="btn btn-fc" (click)="applyFilters()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Category</label>
+            <select class="form-select form-select-sm" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+              <option value="">All Categories</option>
+              @for (cat of categories(); track cat._id) {
+                <option [value]="cat._id">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Brand -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Brand</label>
+            <select class="form-select form-select-sm" [(ngModel)]="selectedBrand" (change)="applyFilters()">
+              <option value="">All Brands</option>
+              @for (brand of brands(); track brand._id) {
+                <option [value]="brand._id">{{ brand.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Price Range -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Price Range (EGP)</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <input
+                  type="number"
+                  min="0"
+                  class="form-control form-control-sm"
+                  placeholder="Min"
+                  [(ngModel)]="minPrice"
+                />
+              </div>
+              <div class="col-6">
+                <input
+                  type="number"
+                  min="0"
+                  class="form-control form-control-sm"
+                  placeholder="Max"
+                  [(ngModel)]="maxPrice"
+                />
+              </div>
+            </div>
+            <button type="button" class="btn btn-fc-outline btn-sm w-100 mt-2 rounded-3" (click)="applyFilters()">
+              Apply Price Filter
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Products Grid -->
+      <div class="col-lg-9">
+        @if (loading()) {
+          <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+            @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+              <div class="col">
+                <div class="fc-skeleton" style="height: 310px;"></div>
+              </div>
+            }
+          </div>
+        } @else if (products().length === 0) {
+          <div class="bg-white border rounded-4 p-5 text-center shadow-sm">
+            <div class="fs-1 mb-2">🛍️</div>
+            <h4 class="fw-bold">No matching products found</h4>
+            <p class="text-muted small mb-4">Try clearing or adjusting your search filters.</p>
+            <button type="button" class="btn btn-fc rounded-pill px-4" (click)="clearFilters()">
+              Show All Products
+            </button>
+          </div>
+        } @else {
+          <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+            @for (product of products(); track product._id) {
+              <div class="col">
+                <app-product-card [product]="product" />
+              </div>
+            }
+          </div>
+
+          <!-- Pagination -->
+          @if ((metadata()?.numberOfPages ?? 1) > 1) {
+            <nav class="mt-5 d-flex justify-content-center" aria-label="Products pagination">
+              <ul class="pagination">
+                <li class="page-item" [class.disabled]="currentPage <= 1">
+                  <button class="page-link text-dark" type="button" (click)="goToPage(currentPage - 1)">
+                    Previous
+                  </button>
+                </li>
+                @for (p of pagesArray(); track p) {
+                  <li class="page-item" [class.active]="p === currentPage">
+                    <button
+                      class="page-link"
+                      [class.bg-fc]="p === currentPage"
+                      [class.border-success]="p === currentPage"
+                      [class.text-white]="p === currentPage"
+                      [class.text-dark]="p !== currentPage"
+                      type="button"
+                      (click)="goToPage(p)"
+                    >
+                      {{ p }}
+                    </button>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="currentPage >= (metadata()?.numberOfPages ?? 1)">
+                  <button class="page-link text-dark" type="button" (click)="goToPage(currentPage + 1)">
+                    Next
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

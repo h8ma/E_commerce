@@ -1,0 +1,340 @@
+<!-- Top utility bar matching FreshCart screenshot -->
+<div class="border-bottom bg-white py-2 d-none d-lg-block" style="font-size: 0.78rem; color: #475569;">
+  <div class="container d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-4">
+      <span class="d-inline-flex align-items-center gap-2">
+        <i class="fa-solid fa-truck text-fc"></i>
+        Free Shipping on Orders 500 EGP
+      </span>
+      <span class="d-inline-flex align-items-center gap-2">
+        <i class="fa-solid fa-gift text-fc"></i>
+        New Arrivals Daily
+      </span>
+    </div>
+
+    <div class="d-flex align-items-center gap-4">
+      <a href="tel:+18001234567" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
+        <i class="fa-solid fa-phone text-muted"></i>
+        +1 (800) 123-4567
+      </a>
+      <a href="mailto:support@freshcart.com" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1">
+        <i class="fa-regular fa-envelope text-muted"></i>
+        support@freshcart.com
+      </a>
+
+      @if (auth.isAuthenticated()) {
+        <div class="d-inline-flex align-items-center gap-3 border-start ps-3">
+          <a routerLink="/profile" class="text-decoration-none text-dark fw-semibold">
+            <i class="fa-regular fa-user me-1 text-fc"></i>
+            {{ auth.currentUser()?.name }}
+          </a>
+          <button type="button" class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold" (click)="logout()">
+            Sign Out
+          </button>
+        </div>
+      } @else {
+        <div class="d-inline-flex align-items-center gap-3 border-start ps-3">
+          <a routerLink="/login" class="text-decoration-none text-secondary fw-medium">
+            <i class="fa-regular fa-user me-1"></i>
+            Sign In
+          </a>
+          <a routerLink="/register" class="text-decoration-none text-secondary fw-medium">
+            <i class="fa-solid fa-user-plus me-1"></i>
+            Sign Up
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Main sticky navbar -->
+<header class="sticky-top bg-white border-bottom shadow-sm" style="z-index: 1030;">
+  <div class="container py-2">
+    <div class="d-flex align-items-center justify-content-between gap-3">
+      <!-- Brand Logo -->
+      <a routerLink="/" class="d-inline-flex align-items-center gap-2 text-decoration-none flex-shrink-0" (click)="closeMenus()">
+        <span class="d-inline-flex align-items-center justify-content-center text-fc fs-3">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </span>
+        <span class="fw-extrabold fs-4 text-dark" style="letter-spacing: -0.02em;">FreshCart</span>
+      </a>
+
+      <!-- Search Bar (Desktop) -->
+      <form
+        (ngSubmit)="onSearchSubmit()"
+        class="d-none d-lg-flex align-items-center flex-grow-1 position-relative mx-2"
+        style="max-width: 440px;"
+      >
+        <input
+          type="search"
+          name="keyword"
+          [(ngModel)]="searchKeyword"
+          class="form-control rounded-pill ps-3 pe-5 py-2 border"
+          placeholder="Search for products, brands and more..."
+          style="font-size: 0.875rem;"
+        />
+        <button
+          type="submit"
+          class="btn btn-fc rounded-circle position-absolute end-0 me-1 d-flex align-items-center justify-content-center p-0"
+          style="width: 34px; height: 34px;"
+          aria-label="Search"
+        >
+          <i class="fa-solid fa-magnifying-glass" style="font-size: 0.8rem;"></i>
+        </button>
+      </form>
+
+      <!-- Desktop Nav Links -->
+      <nav class="d-none d-lg-flex align-items-center gap-1" aria-label="Main navigation">
+        <a
+          routerLink="/"
+          routerLinkActive="text-fc fw-bold"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link px-2 py-2 text-dark fw-medium"
+        >
+          Home
+        </a>
+        <a
+          routerLink="/products"
+          routerLinkActive="text-fc fw-bold"
+          class="nav-link px-2 py-2 text-dark fw-medium"
+        >
+          Shop
+        </a>
+
+        <!-- Categories Dropdown -->
+        <div
+          class="position-relative"
+          (mouseenter)="categoriesOpen.set(true)"
+          (mouseleave)="categoriesOpen.set(false)"
+        >
+          <button
+            type="button"
+            class="nav-link px-2 py-2 text-dark fw-medium d-inline-flex align-items-center gap-1 border-0 bg-transparent"
+            (click)="categoriesOpen.set(!categoriesOpen())"
+          >
+            Categories
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem;"></i>
+          </button>
+
+          @if (categoriesOpen()) {
+            <div class="position-absolute start-0 top-100 pt-1" style="min-width: 230px; z-index: 1050;">
+              <div class="bg-white border rounded-3 shadow-lg py-2" style="max-height: 360px; overflow-y: auto;">
+                <a
+                  routerLink="/categories"
+                  class="dropdown-item px-3 py-2 fw-semibold text-fc"
+                  (click)="closeMenus()"
+                >
+                  All Categories
+                </a>
+                <div class="dropdown-divider my-1"></div>
+                @for (cat of categories(); track cat._id) {
+                  <a
+                    [routerLink]="['/categories', cat._id]"
+                    class="dropdown-item px-3 py-2 small"
+                    (click)="closeMenus()"
+                  >
+                    {{ cat.name }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <a
+          routerLink="/brands"
+          routerLinkActive="text-fc fw-bold"
+          class="nav-link px-2 py-2 text-dark fw-medium"
+        >
+          Brands
+        </a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <!-- Support 24/7 -->
+        <a
+          routerLink="/help"
+          class="d-none d-xl-inline-flex align-items-center gap-2 text-decoration-none pe-2 border-end"
+        >
+          <span
+            class="d-inline-flex align-items-center justify-content-center rounded-circle bg-fc-soft text-fc"
+            style="width: 34px; height: 34px;"
+          >
+            <i class="fa-solid fa-headset"></i>
+          </span>
+          <div style="line-height: 1.15;">
+            <div class="text-muted" style="font-size: 0.7rem;">Support</div>
+            <div class="fw-bold text-dark" style="font-size: 0.75rem;">24/7 Help</div>
+          </div>
+        </a>
+
+        <!-- Wishlist Icon -->
+        <a
+          routerLink="/wishlist"
+          class="position-relative text-secondary p-1 text-decoration-none"
+          aria-label="Wishlist"
+          title="Wishlist"
+        >
+          <i class="fa-regular fa-heart fs-5"></i>
+          @if (wishlist.wishlistCount() > 0) {
+            <span
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style="font-size: 0.65rem;"
+            >
+              {{ wishlist.wishlistCount() }}
+            </span>
+          }
+        </a>
+
+        <!-- Cart Icon -->
+        <a
+          routerLink="/cart"
+          class="position-relative text-secondary p-1 text-decoration-none me-1"
+          aria-label="Shopping Cart"
+          title="Shopping Cart"
+        >
+          <i class="fa-solid fa-cart-shopping fs-5"></i>
+          @if (cart.cartCount() > 0) {
+            <span
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-fc"
+              style="font-size: 0.65rem;"
+            >
+              {{ cart.cartCount() }}
+            </span>
+          }
+        </a>
+
+        <!-- Sign In / Account Pill -->
+        @if (auth.isAuthenticated()) {
+          <div class="position-relative d-none d-md-block">
+            <button
+              type="button"
+              class="btn btn-fc rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2 btn-sm"
+              (click)="accountOpen.set(!accountOpen())"
+            >
+              <i class="fa-regular fa-user"></i>
+              <span>Account</span>
+              <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem;"></i>
+            </button>
+
+            @if (accountOpen()) {
+              <div class="position-absolute end-0 top-100 pt-2" style="min-width: 190px; z-index: 1050;">
+                <div class="bg-white border rounded-3 shadow-lg py-2">
+                  <div class="px-3 py-1 small text-muted border-bottom mb-1 text-truncate">
+                    {{ auth.currentUser()?.email }}
+                  </div>
+                  <a routerLink="/profile" class="dropdown-item px-3 py-2 small" (click)="closeMenus()">
+                    <i class="fa-regular fa-user me-2 text-fc"></i>My Profile
+                  </a>
+                  <a routerLink="/orders" class="dropdown-item px-3 py-2 small" (click)="closeMenus()">
+                    <i class="fa-solid fa-box me-2 text-fc"></i>My Orders
+                  </a>
+                  <a routerLink="/wishlist" class="dropdown-item px-3 py-2 small" (click)="closeMenus()">
+                    <i class="fa-regular fa-heart me-2 text-fc"></i>Wishlist
+                  </a>
+                  <div class="dropdown-divider my-1"></div>
+                  <button type="button" class="dropdown-item px-3 py-2 small text-danger" (click)="logout()">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <a
+            routerLink="/login"
+            class="btn btn-fc rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center gap-2 btn-sm"
+          >
+            <i class="fa-regular fa-user"></i>
+            <span>Sign In</span>
+          </a>
+        }
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm d-lg-none px-2 py-1"
+          (click)="mobileOpen.set(!mobileOpen())"
+          aria-label="Toggle menu"
+        >
+          <i [class]="mobileOpen() ? 'fa-solid fa-xmark fs-5' : 'fa-solid fa-bars fs-5'"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    @if (mobileOpen()) {
+      <div class="d-lg-none border-top mt-3 pt-3 pb-2 fc-fade-in">
+        <form (ngSubmit)="onSearchSubmit()" class="d-flex gap-2 mb-3">
+          <input
+            type="search"
+            name="mobileKeyword"
+            [(ngModel)]="searchKeyword"
+            class="form-control rounded-pill"
+            placeholder="Search products..."
+          />
+          <button type="submit" class="btn btn-fc rounded-pill px-3">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+
+        <ul class="nav flex-column gap-1">
+          <li class="nav-item">
+            <a routerLink="/" class="nav-link text-dark fw-semibold" (click)="closeMenus()">Home</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/products" class="nav-link text-dark fw-semibold" (click)="closeMenus()">Shop All Products</a>
+          </li>
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link text-dark fw-semibold w-100 text-start d-flex justify-content-between align-items-center border-0 bg-transparent"
+              (click)="mobileCategoriesOpen.set(!mobileCategoriesOpen())"
+            >
+              <span>Categories</span>
+              <i [class]="mobileCategoriesOpen() ? 'fa-solid fa-chevron-up small' : 'fa-solid fa-chevron-down small'"></i>
+            </button>
+            @if (mobileCategoriesOpen()) {
+              <div class="ps-3 border-start ms-3 my-1">
+                <a routerLink="/categories" class="nav-link py-1 small text-fc fw-semibold" (click)="closeMenus()">
+                  All Categories
+                </a>
+                @for (cat of categories(); track cat._id) {
+                  <a [routerLink]="['/categories', cat._id]" class="nav-link py-1 small text-secondary" (click)="closeMenus()">
+                    {{ cat.name }}
+                  </a>
+                }
+              </div>
+            }
+          </li>
+          <li class="nav-item">
+            <a routerLink="/brands" class="nav-link text-dark fw-semibold" (click)="closeMenus()">Brands</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/deals" class="nav-link text-dark fw-semibold" (click)="closeMenus()">Today's Deals</a>
+          </li>
+          @if (auth.isAuthenticated()) {
+            <li class="nav-item">
+              <a routerLink="/profile" class="nav-link text-dark fw-semibold" (click)="closeMenus()">Profile</a>
+            </li>
+            <li class="nav-item">
+              <a routerLink="/orders" class="nav-link text-dark fw-semibold" (click)="closeMenus()">My Orders</a>
+            </li>
+            <li class="nav-item mt-2">
+              <button type="button" class="btn btn-outline-danger w-100 rounded-pill" (click)="logout()">
+                Sign Out
+              </button>
+            </li>
+          } @else {
+            <li class="nav-item d-flex gap-2 mt-2">
+              <a routerLink="/login" class="btn btn-fc flex-grow-1 rounded-pill" (click)="closeMenus()">Sign In</a>
+              <a routerLink="/register" class="btn btn-fc-outline flex-grow-1 rounded-pill" (click)="closeMenus()">Sign Up</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</header>
